@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSmart | Student Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="dashboard-wrapper">
+        <aside class="sidebar">
+            <div class="logo">Edu<span>Smart</span></div>
+            <nav>
+                <a href="#" class="nav-item active" data-section="dashboard">Dashboard</a>
+                <a href="#studentFormSection" class="nav-item" data-section="students">Students</a>
+                <a href="#attendanceSection" class="nav-item" data-section="attendance">Attendance</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="storage-info">
+                    <small>Data stored locally</small>
+                </div>
+                <button id="clearDataBtn" class="btn-danger">Clear All Data</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <h1>Academic Overview</h1>
+                <div class="header-actions">
+                    <input type="text" id="searchInput" placeholder="Search students..." class="search-input">
+                </div>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Students</h3>
+                    <p id="totalCount">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Class Average</h3>
+                    <p id="avgMarks">0%</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Today's Attendance</h3>
+                    <p id="attendancePercentage">0%</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Grade Distribution</h3>
+                    <div class="grade-chart" id="gradeChart">
+                        <div class="grade-bar" data-grade="A+"><span>A+</span><div class="bar" style="width: 0%"></div></div>
+                        <div class="grade-bar" data-grade="A"><span>A</span><div class="bar" style="width: 0%"></div></div>
+                        <div class="grade-bar" data-grade="B"><span>B</span><div class="bar" style="width: 0%"></div></div>
+                        <div class="grade-bar" data-grade="C/Fail"><span>C/Fail</span><div class="bar" style="width: 0%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="layout-grid">
+                <section id="studentFormSection" class="card">
+                    <h2>Enroll New Student</h2>
+                    <form id="studentForm">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="studentName" placeholder="Full Name" required>
+                            <span class="error" id="nameError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="studentEmail" placeholder="email@school.com" required>
+                            <span class="error" id="emailError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Marks (0-100)</label>
+                            <input type="number" id="studentMarks" min="0" max="100" required>
+                            <span class="error" id="marksError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="studentCategory">
+                                <option value="regular">Regular</option>
+                                <option value="honors">Honors</option>
+                                <option value="remedial">Remedial</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-primary">Add Student</button>
+                    </form>
+                </section>
+
+                <section id="attendanceSection" class="card">
+                    <h2>Daily Attendance</h2>
+                    <div class="attendance-controls">
+                        <div class="date-selector">
+                            <label for="attendanceDate">Date:</label>
+                            <input type="date" id="attendanceDate" value="">
+                        </div>
+                        <div class="attendance-actions">
+                            <button id="markAllPresent" class="btn-outline">Mark All Present</button>
+                            <button id="markAllAbsent" class="btn-outline">Mark All Absent</button>
+                            <button id="saveAttendance" class="btn-secondary">Save Attendance</button>
+                        </div>
+                    </div>
+                    <div id="attendanceSheet" class="attendance-sheet">
+                        <!-- Attendance checkboxes will be populated here -->
+                    </div>
+                    <div class="attendance-summary">
+                        <p>Present: <span id="presentCount">0</span> | Absent: <span id="absentCount">0</span></p>
+                    </div>
+                </section>
+            </div>
+
+            <section id="dashboardSection" class="card table-card">
+                <div class="table-header">
+                    <h2>Student Database</h2>
+                    <div class="table-actions">
+                        <p class="table-note">Manage students and view class attendance details.</p>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table id="studentTable">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="selectAll"></th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Marks</th>
+                                <th>Grade</th>
+                                <th>Category</th>
+                                <th>Attendance %</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Modals -->
+            <div id="editModal" class="modal">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Edit Student</h3>
+                        <span class="modal-close">&times;</span>
+                    </div>
+                    <form id="editForm">
+                        <input type="hidden" id="editStudentId">
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="editStudentName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="editStudentEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Marks</label>
+                            <input type="number" id="editStudentMarks" min="0" max="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category</label>
+                            <select id="editStudentCategory">
+                                <option value="regular">Regular</option>
+                                <option value="honors">Honors</option>
+                                <option value="remedial">Remedial</option>
+                            </select>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn-outline" onclick="closeModal()">Cancel</button>
+                            <button type="submit" class="btn-primary">Update Student</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div id="notification" class="notification">
+                <span id="notificationMessage"></span>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
